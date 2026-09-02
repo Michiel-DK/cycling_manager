@@ -1,0 +1,44 @@
+<html><body>
+<!-- Minimal ProcyclingStats rider profile fixture for testing scrape_rider_profile() -->
+<!-- Selectors: div.rdr-info-cont > span (weight/height) -->
+<!-- Also: tr[data-main="0"] (stage races), tr[data-main="1"] (one-day races) -->
+
+<div class="rdr-info-cont">
+  <span>Born: 21 September 1998</span>
+  <span>Weight: 66 kg · Height: 1.76 m</span>
+</div>
+
+<!-- Rider race results for 2024 season -->
+<table>
+  <!-- Stage races -->
+  <tr data-main="0">
+    <td>15.06</td>
+    <td>1</td>
+    <td></td>
+    <td></td>
+    <td><a href="race/tour-de-suisse/2024/stage-7">Tour de Suisse - Stage 7</a></td>
+  </tr>
+  <tr data-main="0">
+    <td>20.07</td>
+    <td>3</td>
+    <td></td>
+    <td></td>
+    <td><a href="race/tour-de-france/2024/stage-15">Tour de France - Stage 15</a></td>
+  </tr>
+  <!-- One-day races -->
+  <tr data-main="1">
+    <td>23.03</td>
+    <td>1</td>
+    <td></td>
+    <td></td>
+    <td><a href="race/milano-sanremo/2024/result">Milano-Sanremo</a></td>
+  </tr>
+  <tr data-main="1">
+    <td>14.04</td>
+    <td>2</td>
+    <td></td>
+    <td></td>
+    <td><a href="race/amstel-gold-race/2024/result">Amstel Gold Race</a></td>
+  </tr>
+</table>
+</body></html>

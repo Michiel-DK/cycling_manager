@@ -1,0 +1,80 @@
+version: '1'
+
+services:
+  postgres:
+    image: postgres:13
+    container_name: postgres
+    build:
+      context: .
+      dockerfile: Dockerfile_postgres
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5532:5432"
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio_s3
+    ports:
+     - "9900:9000"
+     - "9100:9001"
+    env_file:
+      - .env
+    environment:
+      - "MINIO_ROOT_USER=minioadmin"
+      - "MINIO_ROOT_PASSWORD=minioadmin"
+    volumes: 
+      - minio_data:/data
+    command: minio server /data --console-address ":9000" --address ':9001'
+    depends_on:
+      - postgres
+
+  mlflow_server:
+    container_name: mlflow_server
+    build:
+      context: .
+      dockerfile: Dockerfile_mlflow
+    ports:
+      - "5050:5000"
+    env_file:
+      - .env
+    environment:
+      AWS_ACCESS_KEY_ID: "minioadmin"
+      AWS_SECRET_ACCESS_KEY: "minioadmin"
+      MLFLOW_S3_ENDPOINT_URL: "http://minio:9001"
+    depends_on:
+      - postgres
+      - minio
+
+  mongo:
+    image: mongo
+    container_name: mongo_db
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongo_admin
+      MONGO_INITDB_ROOT_PASSWORD: mongo_admin
+    ports:
+      - 27017:27017
+    volumes:
+      - 'mongodb_data:/data/db'
+
+  mongo-express:
+    image: mongo-express
+    container_name: mongo_express
+    restart: always
+    ports:
+      - 8081:8081
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: mongo_admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: mongo_admin
+      ME_CONFIG_MONGODB_URL: mongodb://mongo_admin:mongo_admin@mongo:27017
+    depends_on:
+      - mongo
+
+volumes:
+  postgres_data:
+  minio_data:
+  mongodb_data:

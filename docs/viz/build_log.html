@@ -1,0 +1,450 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<title>The Build Log — 3.6 years of a cycling-results model</title>
+<style>
+  :root{
+    --road:#eef0f3; --road-2:#e4e7ec; --ink:#181b21; --ink-soft:#4b5563;
+    --chalk:#f7f8fa; --line:#d3d8e0; --line-soft:#e0e4ea;
+    --kom:#d81e3f; --kom-soft:#e8637c; --profile:#8791a3; --profile-fill:rgba(135,145,163,.16);
+    --good:#177a5b; --warn:#9a6b12;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --maxw:74rem;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --road:#101318; --road-2:#161b22; --ink:#e9eaee;
+      --ink-soft:#98a2b3; --chalk:#1a2028; --line:#2a323d; --line-soft:#222932;
+      --kom:#f0374f; --kom-soft:#b5324a; --profile:#5b6675; --profile-fill:rgba(120,132,150,.14);
+      --good:#43c495; --warn:#e0a83a;
+    }
+  }
+  :root[data-theme="light"]{
+    --road:#eef0f3; --road-2:#e4e7ec; --ink:#181b21; --ink-soft:#4b5563;
+    --chalk:#f7f8fa; --line:#d3d8e0; --line-soft:#e0e4ea;
+    --kom:#d81e3f; --kom-soft:#e8637c; --profile:#8791a3; --profile-fill:rgba(135,145,163,.16);
+    --good:#177a5b; --warn:#9a6b12;
+  }
+  :root[data-theme="dark"]{
+    --road:#101318; --road-2:#161b22; --ink:#e9eaee; --ink-soft:#98a2b3;
+    --chalk:#1a2028; --line:#2a323d; --line-soft:#222932;
+    --kom:#f0374f; --kom-soft:#b5324a; --profile:#5b6675; --profile-fill:rgba(120,132,150,.14);
+    --good:#43c495; --warn:#e0a83a;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--road);color:var(--ink);
+    font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem)}
+  a{color:inherit}
+
+  /* ---- eyebrow / labels ---- */
+  .eyebrow{
+    font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--ink-soft);display:flex;align-items:center;gap:.7rem;
+  }
+  .eyebrow::before{content:"";width:1.6rem;height:2px;background:var(--kom);display:inline-block}
+
+  /* ---- hero ---- */
+  header{padding:clamp(3rem,8vw,6rem) 0 1.5rem}
+  h1{
+    font-size:clamp(2.3rem,6.5vw,4.6rem);line-height:1.02;letter-spacing:-.025em;
+    font-weight:800;margin:1.3rem 0 0;text-wrap:balance;max-width:16ch;
+  }
+  h1 em{font-style:normal;color:var(--kom)}
+  .lede{
+    font-size:clamp(1.05rem,2.1vw,1.32rem);color:var(--ink-soft);
+    max-width:56ch;margin:1.4rem 0 0;text-wrap:pretty;
+  }
+
+  /* ---- profile canvas ---- */
+  .profile-shell{margin:clamp(2rem,5vw,3.4rem) 0 0}
+  .profile-frame{
+    position:relative;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,transparent,var(--road-2));
+    padding:1rem 1rem .4rem;overflow:hidden;
+  }
+  canvas{display:block;width:100%;height:auto}
+  .axis{
+    display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;
+    font-family:var(--mono);font-size:.7rem;color:var(--ink-soft);
+    letter-spacing:.04em;margin:.7rem .2rem 0;
+  }
+  .axis span{white-space:nowrap}
+  .caption{font-family:var(--mono);font-size:.7rem;color:var(--ink-soft);margin:.9rem .2rem 0;letter-spacing:.03em}
+
+  /* ---- stat strip ---- */
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    background:var(--line-soft);border:1px solid var(--line-soft);border-radius:12px;
+    overflow:hidden;margin:clamp(2rem,5vw,3rem) 0;
+  }
+  .stat{background:var(--road);padding:1.2rem 1.1rem}
+  .stat b{
+    display:block;font-size:clamp(1.5rem,3.4vw,2.2rem);font-weight:800;
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  .stat small{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-soft)}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---- section scaffolding ---- */
+  section{padding:clamp(2.5rem,6vw,4.5rem) 0;border-top:1px solid var(--line-soft)}
+  .sec-head{margin-bottom:2rem}
+  .sec-head h2{
+    font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.02em;font-weight:800;
+    margin:.5rem 0 0;text-wrap:balance;
+  }
+
+  /* ---- era cards ---- */
+  .era{
+    display:grid;grid-template-columns:auto 1fr;gap:clamp(1rem,3vw,2.4rem);
+    padding:clamp(1.4rem,3vw,2rem) 0;border-top:1px solid var(--line-soft);
+  }
+  .era:first-of-type{border-top:0}
+  .era-rail{display:flex;flex-direction:column;align-items:center;gap:.6rem;min-width:3.4rem}
+  .col-cat{
+    font-family:var(--mono);font-weight:700;font-size:.72rem;letter-spacing:.1em;
+    color:var(--road);background:var(--profile);border-radius:5px;padding:.15rem .5rem;
+  }
+  .era.flag .col-cat{background:var(--kom);color:#fff}
+  .era-idx{font-family:var(--mono);font-size:2.3rem;font-weight:800;color:var(--line);line-height:1}
+  .era.flag .era-idx{color:var(--kom-soft)}
+  .era-rail .tick{width:1px;flex:1;background:var(--line-soft);min-height:1.5rem}
+
+  .era-body{min-width:0}
+  .era-when{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+  .era-name{font-size:clamp(1.25rem,2.8vw,1.7rem);font-weight:800;letter-spacing:-.02em;margin:.25rem 0 .1rem;text-wrap:balance}
+  .era.flag .era-name{color:var(--kom)}
+  .era p{margin:.7rem 0 0;max-width:62ch;color:var(--ink)}
+  .era p.muted{color:var(--ink-soft)}
+
+  .effort{margin:1.1rem 0 .3rem;display:flex;align-items:center;gap:.8rem}
+  .effort .bar{height:7px;border-radius:4px;background:var(--profile);opacity:.5}
+  .era.flag .effort .bar{background:var(--kom);opacity:.85}
+  .effort small{font-family:var(--mono);font-size:.7rem;color:var(--ink-soft);white-space:nowrap}
+
+  .flows{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.1rem 0 0}
+  .flow{
+    font-family:var(--mono);font-size:.72rem;padding:.22rem .55rem;border-radius:5px;
+    border:1px solid var(--line);color:var(--ink-soft);background:var(--road-2);
+  }
+  .flow.win{border-color:var(--kom);color:var(--kom);font-weight:600}
+
+  .receipts{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:1.3rem 0 0;
+    background:var(--line-soft);border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;
+  }
+  @media(max-width:560px){.receipts{grid-template-columns:1fr}}
+  .receipts>div{background:var(--road);padding:.9rem 1rem}
+  .receipts dt{font-family:var(--mono);font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.35rem}
+  .receipts dd{margin:0;font-size:.92rem}
+  .tag-good{color:var(--good);font-weight:700}
+  .tag-warn{color:var(--warn);font-weight:700}
+  .metric{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums}
+
+  @media(max-width:600px){
+    .era{grid-template-columns:1fr}
+    .era-rail{flex-direction:row;justify-content:flex-start;gap:.9rem;min-width:0}
+    .era-rail .tick{display:none}
+  }
+
+  /* ---- flagship architecture diagram ---- */
+  .arch{
+    margin:1.5rem 0 0;border:1px solid var(--line);border-radius:12px;
+    background:var(--road-2);padding:1.2rem 1.1rem;overflow-x:auto;
+  }
+  .arch-title{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  .badge{color:var(--kom);border:1px solid var(--kom);border-radius:20px;padding:.1rem .6rem;font-weight:700}
+  .flow-row{display:flex;align-items:stretch;gap:.5rem;margin-top:1rem;min-width:34rem}
+  .node{
+    flex:1;border:1px solid var(--line);border-radius:9px;background:var(--road);
+    padding:.7rem .75rem;display:flex;flex-direction:column;gap:.25rem;
+  }
+  .node .k{font-family:var(--mono);font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+  .node .v{font-weight:700;font-size:.9rem;letter-spacing:-.01em}
+  .node .d{font-family:var(--mono);font-size:.7rem;color:var(--profile)}
+  .arrow{align-self:center;color:var(--kom);font-weight:800;flex:none}
+  .node.head{border-color:var(--kom)}
+  .node.head .v{color:var(--kom)}
+
+  /* ---- outro ---- */
+  .outro{padding:clamp(2.5rem,6vw,4rem) 0 5rem}
+  .outro p{max-width:60ch;color:var(--ink-soft)}
+  .outro .now{color:var(--ink);font-weight:600}
+  footer{font-family:var(--mono);font-size:.68rem;color:var(--ink-soft);letter-spacing:.04em;
+    border-top:1px solid var(--line-soft);padding:1.6rem 0;margin-top:2rem}
+
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Roadbook · 2022 → 2026</div>
+    <h1>How a cycling model got built, <em>one climb at a time</em></h1>
+    <p class="lede">A 3.6-year build log for a Grand&nbsp;Tour results predictor — read as a stage profile. Elevation is commit effort; the climbs are the three eras the neural architecture passed through, plus the April 2026 debugging sprint. Two big pushes, a long maturation between, and one model that still starts on the first turn of the pedals.</p>
+
+    <div class="profile-shell">
+      <div class="profile-frame">
+        <canvas id="profile" aria-label="Elevation-style chart of monthly commit activity from September 2022 to April 2026, with four highlighted periods"></canvas>
+      </div>
+      <div class="axis">
+        <span>◄ 2022·09 — départ</span><span>2024 · the big push</span><span>2025 · autoencoders</span><span>2026·04 — the sprint ►</span>
+      </div>
+      <p class="caption">profile = monthly commits, linear history (428 through Apr 2026). peaks: Feb–Mar 2024 (45/43) and Apr 2026 (85). flat spells are real — the model sat while the sport ran.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>428</b><small>commits</small></div>
+      <div class="stat"><b>3</b><small>architecture eras</small></div>
+      <div class="stat"><b>~15</b><small>model "flows" tried</small></div>
+      <div class="stat"><b>8.3M</b><small>params · 2024 flagship</small></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">The route, col by col</div>
+      <h2>Three eras, one debugging sprint, and the iterations inside each</h2>
+    </div>
+
+    <!-- ERA 0 -->
+    <div class="era">
+      <div class="era-rail"><span class="col-cat">CAT 3</span><span class="era-idx">00</span><span class="tick"></span></div>
+      <div class="era-body">
+        <div class="era-when">2022·09 → 2023·08 · 149 commits</div>
+        <div class="era-name">Foundations</div>
+        <p>The problem, framed for the first time: scrape ProcyclingStats, build per-rider sequences, and ask a small LSTM encoder–decoder whether a rider lands top-10. No images yet — just learning the shape of the data and getting a pipeline to run end to end.</p>
+        <div class="effort"><span class="bar" style="width:100%"></span><small>149 commits</small></div>
+        <div class="flows"><span class="flow">model.py</span><span class="flow">model_comb.py</span><span class="flow">sequences_np.py</span><span class="flow">scraper</span></div>
+        <dl class="receipts">
+          <div><dt>Best of the era</dt><dd><span class="metric">cycling_np_model</span> — val-precision <span class="metric">0.41</span>, the strongest of the early binary runs</dd></div>
+          <div><dt>What it taught</dt><dd class="tag-good">the encoder–decoder skeleton stuck — every later era kept it</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- ERA 1 — FLAGSHIP -->
+    <div class="era flag">
+      <div class="era-rail"><span class="col-cat">HORS CAT</span><span class="era-idx">01</span><span class="tick"></span></div>
+      <div class="era-body">
+        <div class="era-when">2024·02 → 2024·06 · 118 commits · the flagship</div>
+        <div class="era-name">The big push — the winning model</div>
+        <p>The most productive stretch of the whole project, and the one that paid off in the real world. Rapid iteration you can see in the filenames: attention-LSTM <b>v1 → v5</b>, three <span style="font-family:var(--mono)">combo</span> variants, a CNN image branch — converging on <b>dense_multi</b>, a four-class head that predicts a rider's finishing band (1–25 / 26–75 / 76–125 / 126+) for each of 21 stages, fed by a deliberately hand-rolled image tower that ran stage profiles through keras-OCR into flat 1499-dim vectors.</p>
+        <p class="muted">This drove the best fantasy seasons the project ever had. The receipts are committed in git — and the checkpoint still loads.</p>
+
+        <div class="arch">
+          <div class="arch-title"><span>dense_multi · encoder → decoder · 8,296,316 params</span><span class="badge">✓ still loads · 2026·07·11</span></div>
+          <div class="flow-row">
+            <div class="node"><span class="k">enc · numeric</span><span class="v">20 × 28</span><span class="d">season history</span></div>
+            <div class="node"><span class="k">enc · images</span><span class="v">20 × 2 × 1499</span><span class="d">keras-OCR tower</span></div>
+            <span class="arrow">→</span>
+            <div class="node"><span class="k">LSTM 40·30·15</span><span class="v">+ Repeat(21)</span><span class="d">latent per stage</span></div>
+            <span class="arrow">→</span>
+            <div class="node"><span class="k">dec · stages</span><span class="v">21 × 21 (+img)</span><span class="d">TD dense stack</span></div>
+            <span class="arrow">→</span>
+            <div class="node head"><span class="k">output</span><span class="v">21 × softmax(4)</span><span class="d">finishing band</span></div>
+          </div>
+        </div>
+
+        <div class="flows">
+          <span class="flow">attention_lstm_v1…v5</span><span class="flow">model_combo_2 / _3</span><span class="flow win">model_combo_multi ★</span><span class="flow">1d_cnn image branch</span>
+        </div>
+        <dl class="receipts">
+          <div><dt>Giro 2024 · predicted eve-of-race</dt><dd><span class="tag-good">12/15</span> of the final GC top-15 caught. Called <span class="metric">1·2·5</span> = Pogačar (won), O'Connor (4th), D.Martínez (2nd). No favorite compression — Pogačar scored <span class="metric">1.9×</span> the runner-up.</dd></div>
+          <div><dt>Tour 2024 · grid saved Jun 27, pre-race</dt><dd>per-stage format handled sprinters ahead of time — Philipsen ranks 4–13, Girmay present. <span class="tag-warn">Miss:</span> Vingegaard buried 29–42 (finished 2nd).</dd></div>
+          <div><dt>Honest caveat</dt><dd class="tag-warn">the logged multi-class precision (0.658) was broken — pinned 0/1, no test set ever scored. This era's case rests on real results, not offline metrics.</dd></div>
+          <div><dt>Provenance</dt><dd>checkpoint <span class="metric">20240627-155334</span> loads today on CPU (TF 2.10); predictions live in git history.</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- ERA 2 -->
+    <div class="era">
+      <div class="era-rail"><span class="col-cat">CAT 1</span><span class="era-idx">02</span><span class="tick"></span></div>
+      <div class="era-body">
+        <div class="era-when">2025·04 → 2025·12 · 65 commits</div>
+        <div class="era-name">Autoencoders &amp; the image encoder</div>
+        <p>A quieter, more deliberate phase. Instead of flattening stage images with keras-OCR, pre-train autoencoders to compress them into latent vectors, then feed those to a focal-loss binary model (<span style="font-family:var(--mono)">image_encoder</span> v1 → v2). This is the first era with an honest, logged test set — and the best offline number the neural nets ever produced.</p>
+        <div class="effort"><span class="bar" style="width:44%"></span><small>65 commits</small></div>
+        <div class="flows"><span class="flow">autoencoder (pretrained)</span><span class="flow">image_encoder_model</span><span class="flow">image_encoder_modelv2</span><span class="flow">two-stage training</span></div>
+        <dl class="receipts">
+          <div><dt>Best run · autoencoder_binary_v2</dt><dd>test AUC <span class="metric tag-good">0.742</span> · recall 0.58 — the neural-net high-water mark by a real metric</dd></div>
+          <div><dt>Honest caveat</dt><dd class="tag-warn">the Dec-2025 two-stage retrain regressed (val-loss 0.33 → 4.6) — a masking-value bug, fixed for good in the April 2026 sprint</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- ERA 3 — the debugging sprint -->
+    <div class="era">
+      <div class="era-rail"><span class="col-cat">CAT 1</span><span class="era-idx">03</span></div>
+      <div class="era-body">
+        <div class="era-when">2026·04 · 85 commits · sprints S1 → S23</div>
+        <div class="era-name">The debugging sprint — finding out why the net was flat</div>
+        <p>A second big push, this time on the existing v2 architecture rather than a new one. Twenty-three short sprints: fix the mask mismatch for real (padding wrote <span style="font-family:var(--mono)">-1000</span>, the layers masked <span style="font-family:var(--mono)">-9999</span>), throw every class-imbalance trick at the collapse (focal loss, class weights, stratified batches, warm-up LR, a 4-class head) and watch each one lose to heavy L1 + plain BCE, then instrument the network layer by layer to see where the signal died.</p>
+        <p class="muted">Result: three loss configurations landed on the same AUC (0.63–0.64) with the same top riders and a prediction spread of ~0.007. The loss was never the bottleneck; the 495 → 32-dim encoder squeeze and the RepeatVector copy were.</p>
+        <div class="effort"><span class="bar" style="width:57%"></span><small>85 commits</small></div>
+        <div class="flows"><span class="flow">train_baseline.py</span><span class="flow">diagnose_model.py</span><span class="flow">focal · class-weights · stratified</span><span class="flow">heavy L1 + BCE</span></div>
+        <dl class="receipts">
+          <div><dt>Best run of the era · Jul 2025 config</dt><dd>AUC <span class="metric tag-good">0.742</span> with heavy regularisation and plain BCE — every clever imbalance fix made it worse</dd></div>
+          <div><dt>What it taught</dt><dd class="tag-warn">cosine similarity between random-init rider embeddings was already 0.93: the architecture could not tell riders apart before training started</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">The bake-off · scored on Giro 2026</div>
+      <h2>Two generations, one race, one ruler</h2>
+    </div>
+    <p style="color:var(--ink-soft);max-width:64ch;margin:0 0 1.6rem">
+      Every model graded on the <b>same held-out race</b> (Giro 2026, never in its training), by the
+      <b>same metric</b> — NDCG@5, how well it ranks the real top finishers per stage. Higher = better.
+    </p>
+
+    <div style="display:flex;flex-direction:column;gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:12px;overflow:hidden">
+      <!-- v2 -->
+      <div style="background:var(--road);padding:1.1rem 1.2rem;display:grid;grid-template-columns:9rem 1fr auto;gap:1rem;align-items:center">
+        <div><div style="font-weight:800">v2 image-encoder</div><div style="font-family:var(--mono);font-size:.68rem;color:var(--ink-soft)">2025 · neural, retrained</div></div>
+        <div style="height:12px;border-radius:6px;background:var(--profile-fill);overflow:hidden"><div style="height:100%;width:52%;background:var(--profile);border-radius:6px"></div></div>
+        <div style="font-family:var(--mono);font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums">0.31</div>
+      </div>
+      <!-- v1 flagship -->
+      <div style="background:var(--road);padding:1.1rem 1.2rem;display:grid;grid-template-columns:9rem 1fr auto;gap:1rem;align-items:center">
+        <div><div style="font-weight:800;color:var(--kom)">v1 flagship</div><div style="font-family:var(--mono);font-size:.68rem;color:var(--ink-soft)">2024 · the actual winner</div></div>
+        <div style="height:12px;border-radius:6px;background:var(--profile-fill);overflow:hidden"><div style="height:100%;width:35%;background:var(--profile);border-radius:6px"></div></div>
+        <div style="font-family:var(--mono);font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums">0.21</div>
+      </div>
+    </div>
+
+    <p style="color:var(--ink-soft);max-width:64ch;margin:1.3rem 0 0;font-size:.92rem">
+      The <b style="color:var(--ink)">actual 2024 winning checkpoint</b>, recovered and run on Giro 2026 — its
+      exact 28/21 feature recipe was hidden behind a one-word typo in the 2024 code (<span style="font-family:var(--mono);font-size:.85em">'one_day'</span> → <span style="font-family:var(--mono);font-size:.85em">'one_day_race'</span>). It still
+      picks the right riders (top GC calls: Gall, Vingegaard, Ciccone, Hindley, Bernal) — it just ranks
+      them less sharply than its successor. Progress over time, made literal.
+    </p>
+    <p style="font-family:var(--mono);font-size:.68rem;color:var(--ink-soft);margin:.8rem .2rem 0;letter-spacing:.02em">
+      honest · out-of-sample · identical eval unit (per-stage groups, top-25 relevance) · v1 images masked (2026 not in the 2024 OCR store) so 0.21 is a floor · v1 on 183/184 riders, v2 on 123/184 — not the identical rider set
+    </p>
+  </section>
+
+  <div class="wrap outro">
+    <div class="eyebrow">Where the road goes</div>
+    <h2 style="font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.02em;margin:.6rem 0 0;font-weight:800">The winner and its successor disagree — usefully.</h2>
+    <p style="margin-top:1rem">The 2025 image-encoder wins on the honest metric. The 2024 neural net won the fantasy season and, uniquely, separated the favorite instead of flattening the field. <span class="now">That gap is the next climb</span> — and the 2024 checkpoint still loads on the first pedal stroke, ready to be raced against whatever comes next.</p>
+    <footer>build log reconstructed from git history + MLflow · flagship checkpoint verified live 2026-07-11 · metrics shown are honest, caveats included on purpose · <a href="../index.html">back to the digest</a> · <a href="analysis.html">version analysis</a></footer>
+  </div>
+</div>
+
+<script>
+(function(){
+  // monthly commits, sparse -> continuous zero-filled axis
+  var raw = {
+    "2022-09":9,"2022-12":14,"2023-01":39,"2023-02":10,"2023-03":32,"2023-04":12,"2023-05":1,"2023-06":2,"2023-07":9,"2023-08":21,"2023-09":2,"2024-02":45,"2024-03":43,"2024-04":6,"2024-05":11,"2024-06":13,"2024-08":8,"2024-09":1,"2025-04":7,"2025-05":34,"2025-06":3,"2025-07":11,"2025-08":4,"2025-12":6,"2026-04":85
+  };
+  // build continuous month list from 2022-09 to 2026-05 (one empty month of run-off so the Apr peak is not on the edge)
+  var months=[], vals=[];
+  for(var y=2022;y<=2026;y++){
+    for(var m=1;m<=12;m++){
+      if(y===2022&&m<9) continue;
+      if(y===2026&&m>5) continue;
+      var key=y+"-"+(m<10?"0"+m:m);
+      months.push(key); vals.push(raw[key]||0);
+    }
+  }
+  // era bands by month index [startIdx,endIdx]
+  function idx(k){return months.indexOf(k);}
+  var eras=[
+    {a:idx("2022-09"),b:idx("2023-08"),flag:false},
+    {a:idx("2024-02"),b:idx("2024-06"),flag:true},
+    {a:idx("2025-04"),b:idx("2025-12"),flag:false},
+    {a:idx("2026-03"),b:idx("2026-05"),flag:false}
+  ];
+
+  var cv=document.getElementById("profile"), ctx=cv.getContext("2d");
+  var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+  function draw(prog){
+    var cssW=cv.parentNode.clientWidth-32; // padding
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    var W=cssW, H=Math.max(150,Math.min(300,cssW*0.34));
+    cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+"px"; cv.style.height=H+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    var padB=26, padT=14, n=vals.length, max=Math.max.apply(null,vals);
+    var xs=function(i){return (i/(n-1))*W;};
+    var ys=function(v){return padT+(1-v/max)*(H-padT-padB);};
+
+    var profile=css("--profile"), fill=css("--profile-fill"),
+        kom=css("--kom"), line=css("--line-soft"), inkSoft=css("--ink-soft");
+
+    // era bands
+    eras.forEach(function(e){
+      var x0=xs(e.a), x1=xs(e.b);
+      ctx.fillStyle=e.flag?"rgba(216,30,63,0.09)":"rgba(135,145,163,0.07)";
+      ctx.fillRect(x0,padT-6,x1-x0,H-padB-padT+6);
+      if(e.flag){
+        ctx.strokeStyle=kom; ctx.globalAlpha=.4; ctx.lineWidth=1;
+        ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(x0,padT-6);ctx.lineTo(x0,H-padB);
+        ctx.moveTo(x1,padT-6);ctx.lineTo(x1,H-padB);ctx.stroke();
+        ctx.setLineDash([]);ctx.globalAlpha=1;
+      }
+    });
+
+    // baseline (the road)
+    ctx.strokeStyle=line;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,H-padB);ctx.lineTo(W,H-padB);ctx.stroke();
+
+    var upto=Math.max(1,Math.floor(n*prog));
+
+    // area fill
+    ctx.beginPath();
+    ctx.moveTo(0,H-padB);
+    for(var i=0;i<upto;i++){ctx.lineTo(xs(i),ys(vals[i]));}
+    ctx.lineTo(xs(upto-1),H-padB);ctx.closePath();
+    ctx.fillStyle=fill;ctx.fill();
+
+    // silhouette line
+    ctx.beginPath();
+    for(var j=0;j<upto;j++){var X=xs(j),Y=ys(vals[j]);j?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
+    ctx.strokeStyle=profile;ctx.lineWidth=1.6;ctx.lineJoin="round";ctx.stroke();
+
+    // peak markers on the two big pushes
+    [months.indexOf("2024-02"),months.indexOf("2026-04")].forEach(function(pi){
+      if(pi>=upto) return;
+      var X=xs(pi),Y=ys(vals[pi]);
+      ctx.fillStyle=kom;ctx.beginPath();ctx.arc(X,Y,3.2,0,7);ctx.fill();
+      ctx.fillStyle=inkSoft;ctx.font="600 10px "+css("--mono");ctx.textAlign="center";
+      ctx.fillText(vals[pi], X, Y-8);
+    });
+
+    // year gridlines
+    ctx.fillStyle=inkSoft;ctx.font="10px "+css("--mono");ctx.textAlign="center";
+    ["2023-01","2024-01","2025-01","2026-01"].forEach(function(k){
+      var i=months.indexOf(k); if(i<0)return; var X=xs(i);
+      ctx.strokeStyle=line;ctx.globalAlpha=.6;ctx.beginPath();
+      ctx.moveTo(X,padT-6);ctx.lineTo(X,H-padB);ctx.stroke();ctx.globalAlpha=1;
+      ctx.fillText(k.slice(0,4),X,H-padB+16);
+    });
+  }
+
+  var start=null, DUR=1100;
+  function anim(t){
+    if(!start)start=t;
+    var p=Math.min(1,(t-start)/DUR);
+    draw(p);
+    if(p<1)requestAnimationFrame(anim);
+  }
+  function render(){ reduce?draw(1):(start=null,requestAnimationFrame(anim)); }
+  render();
+  var rt; window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){draw(1);},120);});
+})();
+</script>
+</body></html>

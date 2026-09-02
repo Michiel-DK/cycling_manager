@@ -1,0 +1,76 @@
+# Cycling Manager: predicting Grand Tour results with ML
+
+> *Reluctantly made public. I was still hoping to be the first to win it with AI.*
+
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.10-FF6F00?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
+[![Keras](https://img.shields.io/badge/Keras-2.10-D00000?logo=keras&logoColor=white)](https://keras.io/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![MLflow](https://img.shields.io/badge/MLflow-1.29-0194E2?logo=mlflow&logoColor=white)](https://mlflow.org/)
+[![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+
+**[Read the visual architecture digest](https://michiel-dk.github.io/cycling_manager/)**: the v1 to v2 story, the benchmark and the lessons, as a page.
+
+Can a model pick who finishes near the front of a Grand Tour stage? This project has chased that question since 2022, originally with the goal of **beating a cycling prediction game with an ML model**. Along the way it turned into a long, honest case study in what actually works on messy, imbalanced sports data (and what doesn't).
+
+It scrapes years of [ProCyclingStats](https://www.procyclingstats.com/) results, rider profiles, and stage-profile/finish images into MongoDB, then predicts each rider's finishing position per stage.
+
+<p align="center">
+  <img src="docs/img/ndcg_v1_v2.png" alt="Bar chart: v1 LSTM encoder-decoder scores NDCG@5 0.214, v2 with image autoencoders scores 0.310, both on the held-out Giro 2026" width="560">
+</p>
+
+---
+
+## Two architecture eras, honestly benchmarked
+
+Both generations were re-scored on one common out-of-sample holdout (**Giro 2026**, held out of train/val), graded by NDCG@5 on top-25 finishers:
+
+| Era | Approach | NDCG@5 |
+|---|---|---|
+| **v1** (2024) | Hand-built LSTM encoder-decoder (rider-season history to tour stages) | 0.214 |
+| **v2** (2025) | v1 + pretrained Conv2D **image autoencoders** (stage-profile and finish images) | **0.310** [^1] |
+
+[^1]: Coverage caveat: v1 was scored on 183 of 184 riders with its image inputs masked (the 2026 images are not in the 2024 image store), v2 on 123 of 184 riders (the encoded-image pipeline drops riders without encodable stage images). The two numbers are therefore not on the identical rider set; the gap is indicative, not exact. Method in [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
+
+A later tabular baseline beat both neural generations on the same holdout; that generation is the one I still play with, so it is developed privately.
+
+## The debugging war stories (the actually-useful part)
+
+Getting v1/v2 to train at all meant walking into every classic imbalanced-learning trap:
+
+1. **Majority-class collapse.** Only ~5% of riders finish top-10, so the model kept collapsing to "predict everyone negative" around epoch 10-14. I threw the whole fancy toolbox at it, focal loss, class weights, stratified batching, warmup LR, a 4-class reformulation, and **every one of them made it worse or broke**. What finally worked was boring: **heavy L1 regularization + plain BCE** (AUC 0.742). Lesson: heavy regularization beat every clever resampling trick.
+
+2. **The silent masking bug.** Padded timesteps were filled with `-9999`, but the `Masking` layer was set to ignore `-1000`. The mismatch meant the model was **training on padding tokens**, and it's the likely cause of a nasty `val_loss` regression from 0.33 to 4.6. Everything ran without error; the results were just quietly wrong.
+
+3. **The one-character typo that cost a whole version.** Recovering the v1 2024 checkpoint hinged on a single misspelled race-type string (`'one_day'`) that had silently broken feature mapping.
+
+4. **Metrics lying to me.** On the 4-class experiment the masked precision came out as exactly `1.0` or `0.0`. The metric wasn't handling multi-class, so I couldn't even trust what I was reading while debugging.
+
+These are written up in full in [`DECISIONS.md`](docs/DECISIONS.md) (what was tried and why, sprint by sprint), [`REVIEW.md`](docs/REVIEW.md) (code issues found), and [`BENCHMARK.md`](docs/BENCHMARK.md) (how the two eras were scored, and the seven-update saga of getting the 2024 checkpoint to load again).
+
+## Result
+
+The 2024 v1 checkpoint is the model I played with: 600th of about 90,000 players (top 1%) in the Scorito fantasy game. That is my own claim, the repo holds no receipt for it.
+
+## Stack
+
+TensorFlow/Keras (LSTM encoder-decoder + Conv2D autoencoders) · MongoDB · MLflow · Docker (compose file for Mongo, MLflow, Postgres and MinIO) · BeautifulSoup scraper with HTML fixtures under test.
+
+## Running it
+
+```bash
+# Back up the Mongo database
+python -m cycling_manager.mongodb
+
+# Scrape results + images
+python -m cycling_manager.scraper.scraper_tabular2025_orig
+python -m cycling_manager.scraper.scraper_img
+
+# Preprocess images into the DB
+python -m cycling_manager.autoencoder.preproc_imgs
+```
+
+See [`MODEL_TRAINING_GUIDE.md`](docs/MODEL_TRAINING_GUIDE.md) and [`QUICK_REFERENCE.md`](docs/QUICK_REFERENCE.md) for training. The scoring harness lives in `scripts/legacy_benchmark/` (`python scripts/legacy_benchmark/scorer.py` runs its self-test without any data).
+
+---
+
+<sub>v1/v2 architecture and the original 2022–24 pipeline are mine; the 2026 refactor, the benchmark harness and the documentation were built with the help of [Claude Code](https://claude.com/claude-code).</sub>
