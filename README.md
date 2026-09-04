@@ -14,6 +14,8 @@ Can a model pick who finishes near the front of a Grand Tour stage? This project
 
 It scrapes years of [ProCyclingStats](https://www.procyclingstats.com/) results, rider profiles, and stage-profile/finish images into MongoDB, then predicts each rider's finishing position per stage.
 
+This public repo is a squashed snapshot of a private history of 428 commits through April 2026. The build log and decision docs describe that history; the commits themselves are not here, and the per-run result files were never committed.
+
 <p align="center">
   <img src="docs/img/ndcg_v1_v2.png" alt="Bar chart: v1 LSTM encoder-decoder scores NDCG@5 0.214, v2 with image autoencoders scores 0.310, both on the held-out Giro 2026" width="560">
 </p>
@@ -37,7 +39,7 @@ A later tabular baseline beat both neural generations on the same holdout; that 
 
 Getting v1/v2 to train at all meant walking into every classic imbalanced-learning trap:
 
-1. **Majority-class collapse.** Only ~5% of riders finish top-10, so the model kept collapsing to "predict everyone negative" around epoch 10-14. I threw the whole fancy toolbox at it, focal loss, class weights, stratified batching, warmup LR, a 4-class reformulation, and **every one of them made it worse or broke**. What finally worked was boring: **heavy L1 regularization + plain BCE** (AUC 0.742). Lesson: heavy regularization beat every clever resampling trick.
+1. **Majority-class collapse.** Only ~5% of riders finish top-10, so the model kept collapsing to "predict everyone negative" around epoch 10-14. I threw the whole fancy toolbox at it, focal loss, class weights, stratified batching, warmup LR, a 4-class reformulation, and **every one of them made it worse or broke**. What finally trained was boring: **plain BCE with regularization**. The stacked-tricks config (S8) collapsed outright, while plain BCE with reg 0.1 trained to AUC 0.643 and focal loss with the same fix scored a similar 0.638, so the fancy loss was not the differentiator. The best AUC ever logged (0.742) is older: it came from the pre-fix run that still had the masking bug below, used lighter regularization than intended (params were not being passed to the model), and scored a top-10 target where the post-fix runs score top-25, so the two are not directly comparable. Details in the "All S9 runs compared" section of [`docs/DECISIONS.md`](docs/DECISIONS.md). Lesson: the boring loss was the one that trained, and the headline number needs its asterisk.
 
 2. **The silent masking bug.** Padded timesteps were filled with `-9999`, but the `Masking` layer was set to ignore `-1000`. The mismatch meant the model was **training on padding tokens**, and it's the likely cause of a nasty `val_loss` regression from 0.33 to 4.6. Everything ran without error; the results were just quietly wrong.
 
