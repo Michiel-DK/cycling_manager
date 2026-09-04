@@ -7,6 +7,7 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![MLflow](https://img.shields.io/badge/MLflow-1.29-0194E2?logo=mlflow&logoColor=white)](https://mlflow.org/)
 [![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![tests](https://github.com/Michiel-DK/cycling_manager/actions/workflows/pythonpackage.yml/badge.svg)](https://github.com/Michiel-DK/cycling_manager/actions/workflows/pythonpackage.yml)
 
 **[Read the visual architecture digest](https://michiel-dk.github.io/cycling_manager/)**: the v1 to v2 story, the benchmark and the lessons, as a page.
 
