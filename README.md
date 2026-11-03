@@ -15,7 +15,7 @@ Can a model pick who finishes near the front of a Grand Tour stage? This project
 
 It scrapes years of [ProCyclingStats](https://www.procyclingstats.com/) results, rider profiles, and stage-profile/finish images into MongoDB, then predicts each rider's finishing position per stage.
 
-This public repo is a squashed snapshot of a private history of 428 commits through April 2026. The build log and decision docs describe that history; the commits themselves are not here, and the per-run result files were never committed.
+This public repo is a squashed snapshot of a private history that runs from September 2022 to 2026. The scraper, the data pipeline and both model generations were written by hand: 343 commits between 6 September 2022 and 26 December 2025, none with an AI co-author trailer. The first Claude-assisted commit in that history is dated 21 April 2026 and belongs to the refactor and benchmark work described below. The commits themselves are not here, and the per-run result files were never committed.
 
 <p align="center">
   <img src="docs/img/ndcg_v1_v2.png" alt="Bar chart: v1 LSTM encoder-decoder scores NDCG@5 0.214, v2 with image autoencoders scores 0.310, both on the held-out Giro 2026" width="560">
@@ -84,4 +84,4 @@ See [`MODEL_TRAINING_GUIDE.md`](docs/MODEL_TRAINING_GUIDE.md) and [`QUICK_REFERE
 
 ---
 
-<sub>v1/v2 architecture and the original 2022–24 pipeline are mine; the 2026 refactor, the benchmark harness and the documentation were built with the help of [Claude Code](https://claude.com/claude-code).</sub>
+<sub>The scraper, pipeline and v1/v2 models (2022 to 2025, 343 commits) were written by hand, before any agent assistance; the 2026 refactor, the benchmark harness and the documentation were built with the help of [Claude Code](https://claude.com/claude-code).</sub>
