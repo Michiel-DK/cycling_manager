@@ -58,6 +58,7 @@ The 2026 season, played with the current private generation in the Scorito fanta
 |---|---|---|---|
 | Giro d'Italia 2026 | 2,089th | 44,451 players | top 5% |
 | Tour de France 2026 | 686th | 93,902 players | top 1% |
+| Vuelta a España 2026 | 330th | 38,519 players | top 1% |
 
 Those are my own claims from the game's standings; this repo holds no receipt for them, and the model that made the picks is not in it. What is in it is everything that model was built on top of.
 
