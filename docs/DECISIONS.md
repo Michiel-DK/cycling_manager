@@ -13,7 +13,7 @@ Tracks what we tried, what worked, what didn't, and why. Reference for future ex
 | Binary top-10 | 2023-2025 | result < 11 → 1, else 0 | Best AUC 0.742 | Worked but ~5% positive class → collapse risk |
 | Multi-class (4 classes) | 2024 | top25/top75/top125/rest | val_loss ~1.16, metrics broken | Precision was 1.0 or 0.0 — metric wasn't working with 4 classes |
 | Points regression | 2024 | Predict actual points | val_loss 100-970 | Didn't converge — scale too large, sparse signal |
-| **Binary top-25** | Apr 2026 | result < 26 → 1, else 0 | Pending S9 | ~14% positive (vs 5%). Less collapse risk. Covers the riders we care about |
+| **Binary top-25** | Apr 2026 | result < 26 → 1, else 0 | S9 runs: AUC 0.627-0.643 (see "All S9 runs compared") | ~14% positive (vs 5%). Less collapse risk. Covers the riders we care about |
 
 ### Loss Function
 
@@ -45,12 +45,14 @@ Tracks what we tried, what worked, what didn't, and why. Reference for future ex
 | Warmup LR schedule | ✅ Apr 2026 | Collapsed when stacked | No |
 | Balanced subset (undersample) | ✅ Dec 2025 | Helped Stage 1 of two-stage | Optional for two-stage |
 | FindBestThreshold callback | ✅ Jul 2025 | Finds optimal threshold post-training | **YES** |
-| Sample weight by position | Not yet | — | S9-5 (planned) |
-| Top-25 target (less imbalance) | Pending S9 | — | Testing |
+| Sample weight by position | ✅ S9-run3 | Spread improved but still flat | See "Techniques tried for spread" |
+| Top-25 target (less imbalance) | ✅ S9 (Apr 2026) | AUC 0.627-0.643 | Used in all three S9 runs |
 
 **Key lesson:** Stacking multiple imbalance techniques (focal + weights + stratified + warmup) with low regularization was worse than just heavy regularization + BCE. The old best used NONE of the fancy techniques — just heavy reg + plain BCE.
 
-### Sample Weight by Position (planned, S9-5)
+### Sample Weight by Position (planned as S9-5, run in S9-run3)
+
+**Status:** this was the plan. It was run as S9-run3 with weights of 26x for position 1 down to 2x for position 25 (see "What we're using now" and "Techniques tried for spread" below): the spread improved but stayed flat.
 
 **Idea:** Binary target (top-25 = 1, else = 0) but weight the loss by finishing position:
 ```
