@@ -93,6 +93,8 @@ pip install --only-binary grpcio grpcio==1.54.3 -r /tmp/requirements-mac.txt
 pip install pymongo tqdm cloudscraper minio
 ```
 
+On x86-64 Linux the pinned grpcio does have a wheel: upgrade pip as above, then run `pip install -r requirements.txt` and the last line.
+
 ## Running it
 
 Every command in this block connects to MongoDB, and training reads its data from there, so none of it can be run from a clone alone.
