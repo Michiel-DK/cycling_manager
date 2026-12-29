@@ -223,7 +223,6 @@ def flow(
 
             #set metrics -> TO AUTOMATE
             
-            import ipdb;ipdb.set_trace()
             
             val_loss = min(history.history['val_loss'])
             
@@ -304,7 +303,6 @@ def flow(
                 
             eval = model.evaluate([X_encoder_profile_test, X_encoder_finish_test, X_encoder_num_test, X_decoder_profile_test, X_decoder_finish_test, X_decoder_num_test],[y_encoder_num_test, y_decoder_test])
             
-            import ipdb;ipdb.set_trace()
             #set test metrics
             eval_metrics = dict(
                 test_loss = eval[0],
@@ -321,7 +319,6 @@ def flow(
             if model_type == 'dense_multi':
                 preds =  preds[:,:,1]
             elif model_type == 'cycling_classics':
-                import ipdb;ipdb.set_trace()
                 preds = preds[1]
             elif model_type == 'cycling_full':
                 preds = preds
@@ -411,7 +408,5 @@ if __name__ == '__main__':
                 runs=runs)
         
     except Exception as e:
-            import ipdb, traceback, sys
-            extype, value, tb = sys.exc_info()
+            import traceback
             traceback.print_exc()
-            ipdb.post_mortem(tb)

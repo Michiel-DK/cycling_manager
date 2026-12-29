@@ -213,7 +213,6 @@ def train_model(model: Model,
         callbacks_ls = [es, reduce_lr, model_checkpoint]
 
     if validation_data:
-      #  import ipdb;ipdb.set_trace()
         history = model.fit([X_encoder_profile_tensor, X_encoder_finish_tensor,
                             X_encoder_num_tensor, X_decoder_profile_tensor, 
                             X_decoder_finish_tensor, X_decoder_num_tensor],

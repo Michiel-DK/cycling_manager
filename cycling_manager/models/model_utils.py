@@ -243,7 +243,6 @@ class CustomSparseCategoricalAccuracy(tf.keras.metrics.Metric):
     def update_state(self, y_true, y_pred, sample_weight=None):
         # Filter predictions and labels for the desired class
         class_predictions = tf.gather(y_pred, tf.where(tf.equal(y_true, self.class_index)))
-        #import ipdb;ipdb.set_trace()
         class_labels = tf.gather(y_true, tf.where(tf.equal(y_true, self.class_index)))
         # Update accuracy with filtered predictions and labels
         self.accuracy.update_state(class_labels, class_predictions)
@@ -258,7 +257,6 @@ class CustomSparseCategoricalAccuracy(tf.keras.metrics.Metric):
     
 def custom_recall(y_true, y_pred):
     
-    import ipdb;ipdb.set_trace()
     
     m1 = tf.keras.metrics.Recall()
     m2 = tf.keras.metrics.Recall()          

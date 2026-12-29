@@ -652,7 +652,5 @@ if __name__ == '__main__':
         
     except Exception as e:
             print(e)
-            import ipdb, traceback, sys
-            extype, value, tb = sys.exc_info()
+            import traceback
             traceback.print_exc()
-            ipdb.post_mortem(tb)

@@ -41,7 +41,6 @@ def scrape_participants(tour:str, year:int) -> list:
     #get all_teams
     all_teams = soup.find('ul', class_='startlist_v4').find_all('li', class_=None)
     
-    #import ipdb;ipdb.set_trace()
     
     #loop over teams
     master_ls = []
@@ -303,10 +302,8 @@ def scrape_races(race_ls, general=False):
                         
                     
                 else:
-                    import ipdb, traceback, sys
-                    extype, value, tb = sys.exc_info()
+                    import traceback
                     traceback.print_exc()
-                    ipdb.post_mortem(tb)  
                 
                 #fix timings
             try:
@@ -533,7 +530,7 @@ def scrape_races(race_ls, general=False):
             try:
                 new_df['Date:'] = pd.to_datetime(new_df['Date:'], infer_datetime_format=True)
             except:
-                import ipdb;ipdb.set_trace()
+                raise
             
             new_df['year'] = new_df['Date:'].apply(lambda x: x.year)
             
@@ -544,14 +541,11 @@ def scrape_races(race_ls, general=False):
             
         except Exception as e:
             print(e)
-            import ipdb, traceback, sys
-            extype, value, tb = sys.exc_info()
+            import traceback
             traceback.print_exc()
-            ipdb.post_mortem(tb)
                 
             try:
                 print('ttt')
-                import ipdb;ipdb.set_trace()
                 subset_df = scrape_ttt(soup, base_url, race_ref)
                 
                 extra_info_ls = scrape_race_profile(soup)
@@ -575,10 +569,8 @@ def scrape_races(race_ls, general=False):
                 print(stylize(f"scrape ttt {race_ref}", colored.fg("yellow")))
             except:
                 print(stylize(f"issue for {race_ref}", colored.fg("red")))
-                # import ipdb, traceback, sys
-                # extype, value, tb = sys.exc_info()
+                # import traceback
                 # traceback.print_exc()
-                # ipdb.post_mortem(tb)
                 
     if len(all_races_ls) == 0:
         return []
@@ -597,7 +589,6 @@ def scrape_races(race_ls, general=False):
             
             all_races_df = all_races_df.reset_index(drop=True)
             
-            #import ipdb;ipdb.set_trace()
             
             if general == True:
             
@@ -623,7 +614,6 @@ def scrape_races(race_ls, general=False):
                         
                 all_races_df = all_races_df.merge(merged_df, on='name', how='left')
                 
-                #import ipdb;ipdb.set_trace()
             
             return all_races_df
         
@@ -639,7 +629,6 @@ def scrape_ttt(soup, base_url, race_ref):
     race_ref = race reference
     """
     
-   # import ipdb;ipdb.set_trace()
     
     #get team rankings and append to dictionary
     team_ranking = soup.find_all('tr', class_='team')
@@ -756,7 +745,6 @@ def run_scraper(race)-> pd.DataFrame:
         all_races_df['profile_score'] = all_races_df['profile_score'].astype('float')
         all_races_df['startlist_quality'] = all_races_df['startlist_quality'].astype('float')
         
-        #import ipdb;ipdb.set_trace()
         
         all_races_df = all_races_df[['name', 'year', 'date', 'race_ref', 'race_name', 'result', 'weight',
         'height', 'birth_year','points', 'href', 'arrival', 'team', 'time_spent',
@@ -772,7 +760,6 @@ if __name__ == '__main__':
         races_to_scrape = get_races(['vuelta-a-espana'], [2025])
         #race_ls = ['vuelta-a-espana']
         #merged = run_scraper(race_ls, [2024])
-        #import ipdb;ipdb.set_trace()
         
         
         #df_races = pd.DataFrame(races_to_scrape, columns=['race_ref'])
@@ -804,10 +791,8 @@ if __name__ == '__main__':
                 
             
     except Exception as e:
-        import ipdb, traceback, sys
-        extype, value, tb = sys.exc_info()
+        import traceback
         traceback.print_exc()
-        ipdb.post_mortem(tb)
     finally:
         # Close the session and client connections
         if 'SESSION' in globals():

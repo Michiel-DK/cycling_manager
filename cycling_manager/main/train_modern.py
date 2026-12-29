@@ -587,10 +587,8 @@ if __name__ == '__main__':
                 train(**config)
             except Exception as e:
                 print(stylize(f"❌ Experiment {i+1} failed: {e}", colored.fg("red")))
-                import ipdb, traceback, sys
-                extype, value, tb = sys.exc_info()
+                import traceback
                 traceback.print_exc()
-                ipdb.post_mortem(tb)
         
     print(stylize("🏁 All experiments completed!", colored.fg("green")))
         

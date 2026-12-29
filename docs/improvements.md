@@ -1,5 +1,7 @@
 # Cycling Manager — Improvement Roadmap & Sprint Backlog
 
+> **Historical document, written in April 2026. Kept as a record; not a current plan.**
+
 > Last updated: 2026-04-21 (S1+S12 done) · MLflow: http://localhost:5050 · MongoDB: localhost:27017
 > Active pipeline: `train_two_stage_final.py` → `train_image_encoder.py` → `CyclingModel` (image_encoder_base.py)
 > Best model: `autoencoder_binary_v2` Jul 2025 — test AUC 0.742, test precision 0.244, test recall 0.579

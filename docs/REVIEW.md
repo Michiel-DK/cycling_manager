@@ -1,5 +1,7 @@
 # Cycling Manager — Code Review & Improvement Plan
 
+> **Historical document, written on 2026-04-21. Kept as a record; the unchecked boxes are not a current plan.**
+
 ## Current Logic Summary
 
 ### Data Flow

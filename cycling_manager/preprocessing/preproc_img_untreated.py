@@ -49,20 +49,17 @@ def match_df_distance(year_cutoff: int, path: str) -> pd.DataFrame:
                 shape_ls.append(str(cv2.imread(path+img).shape))
                 img_ls.append(img)
             except:
-                import ipdb;ipdb.set_trace()
                 print(img)
         
         #set to df
         df = pd.DataFrame([shape_ls, img_ls]).T
         df.columns = ['shapes', 'race']
         
-        #import ipdb;ipdb.set_trace()
         
         # only these shapes fit for algo
         good_shapes = ['(1410, 1570, 3)','(625, 1450, 3)', '(625, 1400, 3)', '(625, 1250, 3)',\
                        '(625, 1200, 3)', '(625, 1650, 3)', '(625, 1600, 3)', '(300, 600, 3)', '(227, 600, 3)', '(258, 600, 3)']
         
-        #import ipdb;ipdb.set_trace()
         
         df = df[df['shapes'].isin(good_shapes)]
         df['race_ref'] = df['race'].apply(lambda x: 'race/'+'/'.join(x.replace('.jpg','').split('_')))
@@ -80,7 +77,6 @@ def match_df_distance(year_cutoff: int, path: str) -> pd.DataFrame:
         
         # #print(num_df[num_df['year']==2024].race_name.value_counts())
         
-        # import ipdb;ipdb.set_trace()
         
         # num_df = num_df.groupby('race_ref')[['distance']].mean().reset_index()
         
@@ -96,7 +92,6 @@ def match_df_distance(year_cutoff: int, path: str) -> pd.DataFrame:
     
     match_df = match_get_distance(get_imgs(year_cutoff, path))
     
-    import ipdb;ipdb.set_trace()    
     
     return match_df
 
@@ -113,7 +108,6 @@ def boxes_treat_img(img:np.array) -> dict:
         
         img = cv2.resize(img, (1600,625))
             
-        #import ipdb;ipdb.set_trace()
         
         #crop image and get middle points
         if img.shape in [(625, 1650, 3), (625, 1250, 3) , (625, 1450, 3)]:
@@ -158,7 +152,6 @@ def boxes_treat_img(img:np.array) -> dict:
         return green_crop_test
     
     def to_np(img:np.array) -> dict:
-        #import ipdb;ipdb.set_trace()
         y, x = np.where(img>0)
         
         max_y = max(y)
@@ -209,7 +202,6 @@ def treat_imgs(match_df: pd.DataFrame, path: str, year: int, local=False, save=T
         
     race_list = list(set(race_list)-set(js_list))
         
-        #import ipdb;ipdb.set_trace()
                 
     for race in tqdm(sorted(race_list)):
                 
@@ -244,9 +236,7 @@ if __name__ == '__main__':
             treat_imgs(match_df, path, year, local=False, save=True)
                 
     except Exception as e:
-        import ipdb, traceback, sys
-        extype, value, tb = sys.exc_info()
+        import traceback
         traceback.print_exc()
-        ipdb.post_mortem(tb)
     
     
