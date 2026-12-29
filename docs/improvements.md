@@ -1,6 +1,6 @@
 # Cycling Manager — Improvement Roadmap & Sprint Backlog
 
-> **Historical document, written in April 2026 (last updated 2026-04-21). Kept as a record; not a current plan.**
+> **Historical document, written in April 2026. Kept as a record; not a current plan.**
 
 > Last updated: 2026-04-21 (S1+S12 done) · MLflow: http://localhost:5050 · MongoDB: localhost:27017
 > Active pipeline: `train_two_stage_final.py` → `train_image_encoder.py` → `CyclingModel` (image_encoder_base.py)
