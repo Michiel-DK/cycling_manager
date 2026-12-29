@@ -74,7 +74,6 @@ def flatten_preds(data):
 #     df: should be individual tour
 #     path: local path to save
 #     """
-#     #import ipdb;ipdb.set_trace()
 #     tour = df.race_name.unique()[0]
         
 #     ls = []
@@ -117,7 +116,6 @@ def flatten_preds(data):
 #     - path: path to save txt file of predictions
     
 #     """
-#     import ipdb;ipdb.set_trace()
     
 #     preds_1 = proba
 

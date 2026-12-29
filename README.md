@@ -66,7 +66,34 @@ Those are my own claims from the game's standings; this repo holds no receipt fo
 
 TensorFlow/Keras (LSTM encoder-decoder + Conv2D autoencoders) · MongoDB · MLflow · Docker (compose file for Mongo, MLflow, Postgres and MinIO) · BeautifulSoup scraper with HTML fixtures under test.
 
+## Install
+
+The MongoDB database with the results and images is not in this repository, so nothing here can be retrained or re-scored from a clone alone. What does run from a clone is the unit tests and the scorer's self-test. They need Python 3.10, but no TensorFlow and no database:
+
+```bash
+git clone https://github.com/Michiel-DK/cycling_manager.git
+cd cycling_manager
+python3.10 -m venv .venv
+source .venv/bin/activate
+pip install beautifulsoup4 pandas numpy scikit-learn pytest
+
+pytest -q tests
+python scripts/legacy_benchmark/scorer.py
+```
+
+The full TensorFlow 2.10 stack is only useful if you bring your own data. `requirements.txt` leaves out four packages the scraper and training code import, so they are installed separately. On an Apple Silicon Mac, in the same virtual environment:
+
+```bash
+# the pinned grpcio 1.51.1 has no Apple Silicon wheel, so use a later one
+pip install --upgrade pip
+grep -v '^grpcio==' requirements.txt > /tmp/requirements-mac.txt
+pip install --only-binary grpcio grpcio==1.54.3 -r /tmp/requirements-mac.txt
+pip install pymongo tqdm cloudscraper minio
+```
+
 ## Running it
+
+Every command in this block connects to MongoDB, and training reads its data from there, so none of it can be run from a clone alone.
 
 ```bash
 # Back up the Mongo database

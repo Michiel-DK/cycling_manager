@@ -242,7 +242,6 @@ class ModernCyclingModel(tf.keras.Model):
             profile_emb = tf.keras.layers.TimeDistributed(self.encoder_profiles_model)(profiles, training=training)
             finish_emb = tf.keras.layers.TimeDistributed(self.encoder_finish_model)(finish, training=training)
         else:
-            import ipdb;ipdb.set_trace()
             # Fallback: flatten and use basic processor
             if len(profiles.shape) == 4:
                 profiles = tf.keras.layers.TimeDistributed(tf.keras.layers.Flatten())(profiles)
@@ -674,10 +673,8 @@ def integrate_with_existing_pipeline(sequences_train, sequences_val, **config):
     except Exception as e:
         print(f"❌ Error in integrate_with_existing_pipeline: {e}")
         print(e)
-        import ipdb, traceback, sys
-        extype, value, tb = sys.exc_info()
+        import traceback
         traceback.print_exc()
-        ipdb.post_mortem(tb)
         raise
 
 # Usage example for your existing code

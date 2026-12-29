@@ -263,10 +263,8 @@ def scrape_races(race_ls, general=False):
                 
                 print(stylize(f"scrape ttt {race_ref}", colored.fg("yellow")))
             except:
-                import ipdb, traceback, sys
-                extype, value, tb = sys.exc_info()
+                import traceback
                 traceback.print_exc()
-                ipdb.post_mortem(tb)
             
     all_races_df = pd.concat(all_races_ls)
     
@@ -378,9 +376,7 @@ if __name__ == '__main__':
         races_df = scrape_races(races, general=True)
         races_df.to_csv(f'{os.getenv("LOCAL_DATA_PATH")}/raw_data/new_dataset_giro_last2.csv')
     except Exception as e:
-        import ipdb, traceback, sys
-        extype, value, tb = sys.exc_info()
+        import traceback
         traceback.print_exc()
-        ipdb.post_mortem(tb)
         pass
         

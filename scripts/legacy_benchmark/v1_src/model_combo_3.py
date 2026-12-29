@@ -66,7 +66,6 @@ def combine_model(X_encoder, X_decoder, img_encoder, img_decoder,initial_bias, e
         #encoder = fetch_pretrained_model(train=False)
         
         #img = TimeDistributed(encoder)(encoder_img_features)
-        #import ipdb; ipdb.set_trace()
         # 
         if model_type == 'cnn_binary':
             img = TimeDistributed(Conv1D(40, 100, strides=25, padding='same'))(encoder_img_features)

@@ -154,7 +154,6 @@ def train(
         
         model_time_min = int((end_model-time_start).total_seconds() / 60) % 60
         
-        #import ipdb;ipdb.set_trace()
         
         import re
         if model_type == 'dense_multi':
@@ -222,7 +221,6 @@ def train(
         try:
             save_model(model, params=params, metrics=metrics)
         except:
-            #import ipdb;ipdb.set_trace()
             print(stylize(f"cloud saving failed for model  {timestamp}", colored.fg("red")))
             pass
         
@@ -374,8 +372,6 @@ if __name__ == '__main__':
         except Exception as e:
             print(activation, beta_1, beta_2)
             print(e)
-            import ipdb, traceback, sys
-            extype, value, tb = sys.exc_info()
+            import traceback
             traceback.print_exc()
-            ipdb.post_mortem(tb)
         

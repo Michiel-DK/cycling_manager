@@ -295,7 +295,6 @@ def flow(
             if model_type == 'dense_multi':
                 preds_dec =  preds[:,:,1]
             elif model_type == 'cycling_classics':
-                import ipdb;ipdb.set_trace()
                 preds_dec = preds[1]
             
             
@@ -384,7 +383,5 @@ if __name__ == '__main__':
         
     except Exception as e:
             print(e)
-            import ipdb, traceback, sys
-            extype, value, tb = sys.exc_info()
+            import traceback
             traceback.print_exc()
-            ipdb.post_mortem(tb)

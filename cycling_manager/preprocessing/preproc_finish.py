@@ -37,7 +37,6 @@ def get_finish(year:int):
     df_shapes = pd.DataFrame([img_ls, shape_ls]).T.rename(columns={0:'img_url', 1:'shape'})
     df_shapes_small = df_shapes[df_shapes['shape']== '(600, 500, 3)']
     
-    import ipdb;ipdb.set_trace()
             
     missing = check_races_mongo_db(df_shapes_small, 'img_url', 'finish')
     
@@ -157,7 +156,6 @@ if __name__=='__main__':
             collection.insert_one(insert_dict)
             
         except:
-            import ipdb;ipdb.set_trace()
             pass
         
         

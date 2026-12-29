@@ -30,7 +30,6 @@ def scrape_participants(tour:str, year:int) -> list:
     #get all_teams
     all_teams = soup.find('ul', class_='startlist_v4').find_all('li', class_=None)
     
-    #import ipdb;ipdb.set_trace()
     
     #loop over teams
     master_ls = []
@@ -95,7 +94,6 @@ def scrape_performance(rider:str, endpoint:str, year:int) -> list:
             pass
         
         else:
-            import ipdb;ipdb.set_trace()
             dict['name'] = rider
             dict['year'] = str(year)
             dict['date'] = o[0].text
@@ -124,7 +122,6 @@ def scrape_performance(rider:str, endpoint:str, year:int) -> list:
             pass
         
         else:
-            import ipdb;ipdb.set_trace()
             dict['name'] = rider
             dict['year'] = str(year)
             dict['date'] = o[0].text
@@ -192,7 +189,6 @@ def scrape_races(race_ls, general=False):
         
         #scrape individual performances
         
-        import ipdb;ipdb.set_trace()
                 
         all_results = soup.find('tbody').find_all('tr')
         
@@ -274,10 +270,8 @@ def scrape_races(race_ls, general=False):
                         
                     
                 else:
-                    import ipdb, traceback, sys
-                    extype, value, tb = sys.exc_info()
+                    import traceback
                     traceback.print_exc()
-                    ipdb.post_mortem(tb)  
                 
                 #fix timings
             try:
@@ -293,7 +287,7 @@ def scrape_races(race_ls, general=False):
                 #subset_df['time_to_first'] = subset_df.time_spent.apply(lambda x: x - arrival_first_seconds)
                 subset_df['time_to_first'] = subset_df.time_spent - arrival_first_seconds
             except:
-                import ipdb;ipdb.set_trace()
+                raise
                 
             # combine dfs
             subset_df = pd.concat([subset_df, pd.DataFrame(first_df).T])
@@ -448,7 +442,6 @@ def scrape_races(race_ls, general=False):
         soup = BeautifulSoup(response, 'html.parser')
     
         try:
-            import ipdb;ipdb.set_trace()
             subset_df = scrape_race_riders(soup)
 
             extra_info_ls = scrape_race_profile(soup)
@@ -460,7 +453,7 @@ def scrape_races(race_ls, general=False):
             try:
                 new_df['Date:'] = pd.to_datetime(new_df['Date:'], infer_datetime_format=True)
             except:
-                import ipdb;ipdb.set_trace()
+                raise
             
             new_df['year'] = new_df['Date:'].apply(lambda x: x.year)
                     
@@ -471,7 +464,6 @@ def scrape_races(race_ls, general=False):
             print(e)
             try:
                 print('ttt')
-                #import ipdb;ipdb.set_trace()
                 subset_df = scrape_ttt(soup, base_url, race_ref)
                 
                 extra_info_ls = scrape_race_profile(soup)
@@ -491,10 +483,8 @@ def scrape_races(race_ls, general=False):
                 print(stylize(f"scrape ttt {race_ref}", colored.fg("yellow")))
             except:
                 print(stylize(f"issue for {race_ref}", colored.fg("red")))
-                # import ipdb, traceback, sys
-                # extype, value, tb = sys.exc_info()
+                # import traceback
                 # traceback.print_exc()
-                # ipdb.post_mortem(tb)
             
     all_races_df = pd.concat(all_races_ls)[['href', 'result', 'arrival', 'age', 'team', 'time_spent',
        'time_to_first', 'race_ref', 'race_name', 'Date:', 'Distance: ',
@@ -507,7 +497,6 @@ def scrape_races(race_ls, general=False):
     
     all_races_df = all_races_df.reset_index(drop=True)
     
-    #import ipdb;ipdb.set_trace()
     
     if general == True:
     
@@ -533,7 +522,6 @@ def scrape_races(race_ls, general=False):
                 
         all_races_df = all_races_df.merge(merged_df, on='name', how='left')
         
-        import ipdb;ipdb.set_trace()
     
     return all_races_df
 
@@ -546,7 +534,6 @@ def scrape_ttt(soup, base_url, race_ref):
     race_ref = race reference
     """
     
-   # import ipdb;ipdb.set_trace()
     
     #get team rankings and append to dictionary
     team_ranking = soup.find_all('tr', class_='team')
@@ -634,7 +621,6 @@ def run_scraper(tours:list, years:list)-> pd.DataFrame:
     performance_clean['img_url'] = performance_clean['race_ref'].apply(lambda x: "_".join(x.split('/')[1:])+'.jpg')
     performance_clean['db_ref'] = performance_clean.name + performance_clean.race_ref
 
-    #import ipdb;ipdb.set_trace()
     races_to_scrape = check_races_mongo_db(performance_clean, 'race_ref', PRODUCTION_MONGO)
     
     print(stylize(f"json to scrape {len(set(races_to_scrape))}", colored.fg("yellow")))
@@ -653,7 +639,6 @@ def run_scraper(tours:list, years:list)-> pd.DataFrame:
     all_races_df['profile_score'] = all_races_df['profile_score'].astype('float')
     all_races_df['startlist_quality'] = all_races_df['startlist_quality'].astype('float')
     
-    import ipdb;ipdb.set_trace()
     
     all_races_df = all_races_df[['name', 'year', 'date', 'race_ref', 'race_name', 'result', 'weight',
        'height', 'birth_year','points', 'href', 'arrival', 'team', 'time_spent',
@@ -676,7 +661,5 @@ if __name__ == '__main__':
         print(stylize(f"updated mongo_db {merged.shape}", colored.fg("green")))
         
     except Exception as e:
-        import ipdb, traceback, sys
-        extype, value, tb = sys.exc_info()
+        import traceback
         traceback.print_exc()
-        ipdb.post_mortem(tb)  

@@ -103,8 +103,6 @@ def get_num_sequence(df : pd.DataFrame, name, year, tour, maxlen_num, maxlen_img
     #X_decoder_num = tour_data[['date', 'startlist_quality', 'weight', 'height', 'birth_year', 'distance', 'vert_meters', 'profile_score', 'parcours_type_num','fl', 'hi_fl', 'hi_hi', 'mo_fl', 'mo_mo']].set_index('date')
     num_dec_ls.append(X_decoder_num.shape[0])
         
-    if X_decoder_num.shape[0]>21:
-        import ipdb; ipdb.set_trace()
     
     
     # new logic to integrate all models into one
@@ -127,7 +125,6 @@ def get_num_sequence(df : pd.DataFrame, name, year, tour, maxlen_num, maxlen_img
     
 
     # if tour == 'classics':
-    # #     #import ipdb;ipdb.set_trace()
     #     last_season_data = name_df[(name_df.date <= datetime.datetime(year-1,5,1))&((name_df['name'] == name))&(name_df['year'] == year-1)]
         
     #     classics_data = name_df[name_df['race_name'].str.contains('|'.join(CLASSICS_TRUE))]
@@ -169,8 +166,6 @@ def get_num_sequence(df : pd.DataFrame, name, year, tour, maxlen_num, maxlen_img
     if len(X_encoder3)<int(np.round(maxlen_num*0.25)):
         X_encoder_num = X_encoder3[X_encoder3['result']<=num_cap].tail(maxlen_num)
         print(f'passed for {name, year, tour} due to less then 25%')
-        #import ipdb;ipdb.set_trace()
-        # import ipdb;ipdb.set_trace()
 
         
         dict = {
@@ -187,7 +182,6 @@ def get_num_sequence(df : pd.DataFrame, name, year, tour, maxlen_num, maxlen_img
         # encoder = OneHotEncoder(handle_unknown='ignore')
         # encoder_df = pd.DataFrame(encoder.fit_transform(X_encoder3[['Won how:']]).toarray())
         # X_encoder4 = X_encoder3.reset_index().join(encoder_df).set_index('date').drop(columns='Won how:')
-        #import ipdb; ipdb.set_trace()
         X_encoder4 = X_encoder3
         X_encoder_last_df = X_encoder4[X_encoder4['result']<=num_cap].tail(maxlen_num)
     
@@ -196,7 +190,6 @@ def get_num_sequence(df : pd.DataFrame, name, year, tour, maxlen_num, maxlen_img
         
         X_encoder_num_no_y = X_encoder_num.drop(columns=['result', 'result_bin', 'result_multi', 'points'])
         if binary=='binary':
-            #import ipdb; ipdb.set_trace()
 
             y_encoder_num = X_encoder_num[['result_bin']]
             X_encoder_num = X_encoder_num.drop(columns=['result', 'result_multi'])
@@ -246,11 +239,7 @@ def get_num_sequence(df : pd.DataFrame, name, year, tour, maxlen_num, maxlen_img
                     
                 X_encoder_img = X_encoder_img_df[X_encoder_img_df['result']<=img_cap].tail(maxlen_img)
                 X_encoder_img_ls = X_encoder_img[['race_ref', 'parcours_type_num']]
-                if len(X_encoder_img_ls) == 0:
-                    import ipdb;ipdb.set_trace()
                     
-                if len(X_encoder_img_ls) != len(X_encoder_num):
-                    import ipdb;ipdb.set_trace()
                 
                 if binary=='binary':
                     y_encoder_img_ls = list(X_encoder_img.result_bin)
@@ -307,8 +296,6 @@ def get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_f
     for race, profile, finish, result, type in zip(list(X_encoder_img_ls), X_encoder_profile_batch, X_encoder_finish_batch, list(y_encoder_img_ls), list(X_encoder_parcours_type)):
         if type != np.nan:
             moving_average_val = moving_average_dict[type]
-        else:
-            import ipdb;ipdb.set_trace()
         
         if local:
             img = np.array(json_full[race])
@@ -374,7 +361,7 @@ def get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_f
         try:
             moving_average_val = moving_average_dict[type]
         except:
-            import ipdb;ipdb.set_trace()
+            raise
             
         if local:
             img = np.array(json_full[race])
@@ -476,15 +463,13 @@ def get_full_sequence(df, riders, maxlen_num, maxlen_img, img, binary, y_encoder
                 pass
             
             elif len(X_encoder_num) != len(X_encoder_img_ls):
-                import ipdb;ipdb.set_trace()
+                pass
             
             else:
                 #get numpy images for numerical data
                 X_decoder_profile, X_decoder_finish, X_encoder_profile, X_encoder_finish, y_encoder, to_drop_ls = get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_full, moving_average_dict)
                 
                 #check len encoder
-                if len(X_encoder_num) != len(X_encoder_profile) != len(X_encoder_finish):
-                    import ipdb;ipdb.set_trace()
                                     
                 ## MANDATORY
                 shape_counter.append(f"{X_encoder_num.shape}__{year}")
@@ -585,7 +570,7 @@ def get_pred_sequence(df, riders, maxlen_num, maxlen_img, img, binary, y_encoder
                 pass
             
             elif X_decoder_num.shape[1] > 5:
-                import ipdb; ipdb.set_trace()
+                pass
             
             else:
                 
@@ -655,7 +640,6 @@ if __name__ == '__main__':
         start = 2019
         end = 2023
         df_train, df_val, df_test = split(df, end = end, start = start, flow='full_season')
-        import ipdb;ipdb.set_trace()
         
         # riders = df_train[['name', 'year']].iloc[0:50]
         # riders['tour'] = 'classics'
@@ -665,13 +649,10 @@ if __name__ == '__main__':
         else:
             X_decoder_num_tensor, y_decoder_tensor, X_decoder_profile_tensor, X_decoder_finish_ls_tensor, X_encoder_num_no_y_tensor, y_encoder_num_tensor, X_encoder_profile_tensor, X_encoder_finish_ls_tensor  = get_full_sequence(df=df, riders=df_train, maxlen_num=20, maxlen_img=20, img=True, binary='points', y_encoder_get=y_encoder_get, num_cap= 999, img_cap=999, resnet=False, moving_average_dict=moving_average_dict)
             
-        import ipdb;ipdb.set_trace()
 
             
         
     except Exception as e:
             print(e)
-            import ipdb, traceback, sys
-            extype, value, tb = sys.exc_info()
+            import traceback
             traceback.print_exc()
-            ipdb.post_mortem(tb)

@@ -57,20 +57,17 @@ def match_df_distance(year_cutoff, path):
                 shape_ls.append(str(cv2.imread(path+img).shape))
                 img_ls.append(img)
             except:
-                import ipdb;ipdb.set_trace()
                 print(img)
         
         #set to df
         df = pd.DataFrame([shape_ls, img_ls]).T
         df.columns = ['shapes', 'race']
         
-        #import ipdb;ipdb.set_trace()
         
         # only these shapes fit for algo
         good_shapes = ['(1410, 1570, 3)','(625, 1450, 3)', '(625, 1400, 3)', '(625, 1250, 3)',\
                        '(625, 1200, 3)', '(625, 1650, 3)', '(625, 1600, 3)', '(300, 600, 3)', '(227, 600, 3)', '(258, 600, 3)']
         
-        import ipdb;ipdb.set_trace()
         
         df = df[df['shapes'].isin(good_shapes)]
         df['race_ref'] = df['race'].apply(lambda x: 'race/'+'/'.join(x.replace('.jpg','').split('_')))
@@ -86,7 +83,6 @@ def match_df_distance(year_cutoff, path):
         
         num_df = preprocess(get_data(local=False), sequences=False)
         
-        import ipdb;ipdb.set_trace()
         
         print(num_df[num_df['year']==2024].race_name.value_counts())
         
@@ -100,7 +96,6 @@ def match_df_distance(year_cutoff, path):
                 
         #merged_df.dropna(inplace=True)
         
-        #import ipdb;ipdb.set_trace()
             
         return merged_df
     
@@ -158,7 +153,6 @@ def boxes_treat_img(img, pipeline):
         try:
             height_start = int(height_start)
         except:
-            #import ipdb; ipdb.set_trace()
             print(f"{img_path} issue height start")
             
         if height_finish == '':
@@ -169,7 +163,6 @@ def boxes_treat_img(img, pipeline):
         try:
             height_finish = int(height_finish)
         except:
-            #import ipdb; ipdb.set_trace()
             print(f"{img_path} issue height finish")
         
         #crop image and get middle points
@@ -248,7 +241,6 @@ def boxes_treat_img(img, pipeline):
                 0:height_start,
                 int(green_crop_test.shape[-1])-1:height_finish
             })
-            #import ipdb;ipdb.set_trace()
         # except ValueError as v:
         #     try:
         #      new_dict.update({
@@ -272,7 +264,6 @@ def boxes_treat_img(img, pipeline):
         
         return new_dict, green_crop_test
     
-    #import ipdb;ipdb.set_trace()
     
     height_dict, treated_img = get_bounding_boxes(img, pipeline)
         
@@ -309,7 +300,6 @@ def img_to_np(img, height_dict, length, race):
                     
         #contour_rescaled = list(contour_rescaled.values())
         
-        #import ipdb;ipdb.set_trace()
         
         return contour_rescaled
     
@@ -326,18 +316,15 @@ def img_to_np(img, height_dict, length, race):
         print(race)
         print(height_dict)
         
-        import ipdb;ipdb.set_trace()
         ## ADD ZERO!
 
         for k, v in height_dict.items():            
             
             if type(v) == str:
-                import ipdb; ipdb.set_trace()
                 continue
             elif v > 2500:
                 print(f"problem with {k, v} for {race}")
                 print(sorted(height_dict.items()))
-                import ipdb; ipdb.set_trace()
                 continue
             else:
                 try:
@@ -352,7 +339,6 @@ def img_to_np(img, height_dict, length, race):
                         dict_pix[k] = (v / contour_rescaled[k])
                         wrong_dict[k] = (v / contour_rescaled[k])
                     elif v / contour_rescaled[k] < 1:
-                        #import ipdb;ipdb.set_trace()
                         dict_pix[k] = (v / contour_rescaled[k])
                     else:
                         dict_pix[k] = (v / contour_rescaled[k])
@@ -379,7 +365,6 @@ def img_to_np(img, height_dict, length, race):
         
         heights = list(merged['0_y'])
         
-       # import ipdb;ipdb.set_trace()
             
         combo_ls = []
         #distance_ls = []
@@ -392,15 +377,12 @@ def img_to_np(img, height_dict, length, race):
         
         return combo_ls, to_check
     
-    #import ipdb;ipdb.set_trace()
     
     contour_rescaled = to_np(img)
     
-    #import ipdb;ipdb.set_trace()
     
     processed_img, to_check = add_heights(contour_rescaled, height_dict, length, race)
     
-    #import ipdb;ipdb.set_trace()
     
     return processed_img, to_check
 
@@ -445,7 +427,6 @@ def treat_imgs(match_df, path, year, pipeline, local=False, umbrella=True):
         
         js_list = [i['img_url'] for i in get_all_json(local=False, scraping=True)]
         
-        import ipdb;ipdb.set_trace()
         
         race_list = list(set(race_list)-set(js_list))
         
@@ -456,12 +437,10 @@ def treat_imgs(match_df, path, year, pipeline, local=False, umbrella=True):
                 
                 height_dict, treated_img = boxes_treat_img(path + race, pipeline)
                 
-               # import ipdb;ipdb.set_trace()
                 
                 try:
                     distance = int(match_df[match_df['race']==race].distance)
                 except:
-                    import ipdb;ipdb.set_trace()
                     continue
                 
                 processed_img, to_check = img_to_np(treated_img, height_dict, distance, race)
@@ -470,7 +449,6 @@ def treat_imgs(match_df, path, year, pipeline, local=False, umbrella=True):
                     to_check=True
                     print(Fore.RED + f"\n Found Nan -> set to_check to {to_check}" + Style.RESET_ALL)
                 
-                #import ipdb;ipdb.set_trace()
                 
                 plot(path, race, treated_img, processed_img, to_check)
                 
@@ -525,7 +503,6 @@ if __name__ == '__main__':
                                 
             match_df = match_df_distance(year, path)
             
-            import ipdb; ipdb.set_trace()
             
             #match_df = match_df[match_df['race'].isin(check_ls)]
                         
@@ -534,9 +511,7 @@ if __name__ == '__main__':
             treat_imgs(match_df, path, year, pipeline, local=False, umbrella=True)
                 
     except Exception as e:
-        import ipdb, traceback, sys
-        extype, value, tb = sys.exc_info()
+        import traceback
         traceback.print_exc()
-        ipdb.post_mortem(tb)
     
     

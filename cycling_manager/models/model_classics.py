@@ -126,7 +126,6 @@ def combine_model(
     decoder_profile = Input(shape=X_decoder_profile_tensor.shape[1:], ragged = True)
     decoder_finish = Input(shape=X_decoder_finish_tensor.shape[1:], ragged = True)
     decoder_numerical = Input(shape=X_decoder_num_tensor.shape[1:], ragged = True)
-    # import ipdb;ipdb.set_trace()
     # encoder_profile = Input(shape=(None, 1, 1567), ragged = True)
     # encoder_finish = Input(shape=(None, 1, 372), ragged = True)
     # encoder_numerical = Input(shape=(None, 16), ragged = True)

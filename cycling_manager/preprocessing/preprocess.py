@@ -405,7 +405,6 @@ def preprocess(df:pd.DataFrame, filter=False, sequences=True, local=False, flow=
                 
                 else:
                     return 'not_found'
-            #import ipdb;ipdb.set_trace()
             merged['Won how:'] = merged['won_how'].apply(won_how)
             merged = merged.drop(columns=['won_how'])
             
@@ -475,7 +474,6 @@ def preprocess(df:pd.DataFrame, filter=False, sequences=True, local=False, flow=
         all_imgs = [x['img_url'] for x in missings]
         merged = merged[merged.img_url.isin(all_imgs)]
         
-       # import ipdb;ipdb.set_trace()
         
         ##### SHITTY FINISH CHECK
         client = pymongo.MongoClient("mongodb://mongo_admin:mongo_admin@localhost:27017")
@@ -719,6 +717,5 @@ if __name__ == '__main__':
         
     df_train, df_val, df_test = split(preprocessed, end = end, start = start, flow='classics')
     
-    import ipdb;ipdb.set_trace()
     
     #print(preprocessed.columns)

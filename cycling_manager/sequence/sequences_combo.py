@@ -87,7 +87,6 @@ def get_season_sequence_fs(df : pd.DataFrame, name, year, tour):
     name_df['hil'] = name_df['hi_fl'] + name_df['hi_hi']
     name_df['mon'] = name_df['mo_fl'] + name_df['mo_mo']
     
-    #import ipdb;ipdb.set_trace()
     
     ####
     # GET SEASON/TOUR BLOCK
@@ -101,7 +100,6 @@ def get_season_sequence_fs(df : pd.DataFrame, name, year, tour):
         #tour if not classics  
         tour_data = name_df[(name_df['name'] == name) & (name_df['year'] == year) & (name_df['race_name'] == tour)].sort_values(by='date').drop_duplicates(subset='race_ref')
     
-    #import ipdb;ipdb.set_trace()
     # pre_tour_performance = tour_data[['fl', 'hi_fl', 'hi_hi', 'mo_fl', 'mo_mo']].iloc[0].to_numpy()
     # tour_data[['fl', 'hi_fl', 'hi_hi', 'mo_fl', 'mo_mo']] = pre_tour_performance
     
@@ -127,8 +125,6 @@ def get_season_sequence_fs(df : pd.DataFrame, name, year, tour):
         preseason_min_date = min(last_tour_df.date)
         
         season_data = name_df[(name_df['name'] == name) & (name_df['date'] <= preseason_max_date) & (name_df['date'] >= preseason_min_date)].sort_values(by='date')
-    if name == 'jonas-vingegaard':
-        import ipdb;ipdb.set_trace()
     
     #add column for time to tour
     season_data['time'] = (tour_start - season_data.date).dt.days
@@ -158,13 +154,10 @@ def get_num_sequence_fs(season_data, tour_data, binary,  name, year, tour,  maxl
         # return values for X_decoder 
     
 
-   # import ipdb;ipdb.set_trace()
     X_decoder_num = tour_data[['date', 'weight', 'height','startlist_quality', 'distance', 'vert_meters', 'profile_score']].set_index('date')
     #X_decoder_num = tour_data[['date', 'startlist_quality', 'weight', 'height', 'birth_year', 'distance', 'vert_meters', 'profile_score', 'parcours_type_num','fl', 'hi_fl', 'hi_hi', 'mo_fl', 'mo_mo']].set_index('date')
     num_dec_ls.append(X_decoder_num.shape[0])
             
-    if X_decoder_num.shape[0]>21:
-        import ipdb; ipdb.set_trace()
 
     X_encoder = season_data[['date', 'weight', 'height','time_spent', 'time_to_first', 'time', 'hil', 'mon', 'fl', 'sprint', 'tt', 'startlist_quality', 'distance', 'vert_meters', 'profile_score', 'parcours_type_num','race_ref','points','result_bin', 'result','result_multi']].set_index('date') #'fl', 'hi_fl', 'hi_hi', 'mo_fl', 'mo_mo'
     num_enc_ls.append(X_encoder.shape[0])
@@ -196,16 +189,13 @@ def get_num_sequence_fs(season_data, tour_data, binary,  name, year, tour,  maxl
         # encoder = OneHotEncoder(handle_unknown='ignore')
         # encoder_df = pd.DataFrame(encoder.fit_transform(X_encoder3[['Won how:']]).toarray())
         # X_encoder4 = X_encoder3.reset_index().join(encoder_df).set_index('date').drop(columns='Won how:')
-        #import ipdb; ipdb.set_trace()
         X_encoder4 = X_encoder3
         X_encoder_last_df = X_encoder4[X_encoder4['result']<=num_cap].tail(maxlen_num)
-        #import ipdb;ipdb.set_trace()
         #split for typing
         X_encoder_num = X_encoder4[X_encoder4['result']<=num_cap].tail(maxlen_num).sort_values(by='date')
         
         X_encoder_num_no_y = X_encoder_num.drop(columns=['result', 'result_bin', 'result_multi', 'points'])
         if binary=='binary':
-            #import ipdb; ipdb.set_trace()
 
             y_encoder_num = X_encoder_num[['result_bin']]
             X_encoder_num = X_encoder_num.drop(columns=['result', 'result_multi','points'])
@@ -227,7 +217,6 @@ def get_num_sequence_fs(season_data, tour_data, binary,  name, year, tour,  maxl
             pass        
         
         else:
-            #import ipdb;ipdb.set_trace()
             X_decoder_num = X_decoder_num.astype('float')
             X_decoder_num = tf.convert_to_tensor(X_decoder_num.to_numpy())
             y_decoder = y_decoder.astype('float')
@@ -256,16 +245,11 @@ def get_num_sequence_fs(season_data, tour_data, binary,  name, year, tour,  maxl
             
             #if image needed
             else:
-                #import ipdb;ipdb.set_trace()
                 X_decoder_img_ls = tour_data[['race_ref', 'parcours_type_num']]#.sort_values(by='race_ref')
                     
                 X_encoder_img = X_encoder_img_df[X_encoder_img_df['result']<=img_cap].tail(maxlen_img)
                 X_encoder_img_ls = X_encoder_img[['race_ref', 'parcours_type_num']]
-                if len(X_encoder_img_ls) == 0:
-                    import ipdb;ipdb.set_trace()
                     
-                if len(X_encoder_img_ls) != len(X_encoder_num):
-                    import ipdb;ipdb.set_trace()
                 
                 if binary=='binary':
                     y_encoder_img_ls = list(X_encoder_img.result_bin)
@@ -308,13 +292,11 @@ def get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_f
     X_decoder_img_ls = ["_".join(race.split('/')[1:])+'.jpg' for race in X_decoder_img_ls.race_ref]
     
     
-    #import ipdb;ipdb.set_trace()
     img_ls = []
     result_ls = []
     to_drop_ls = []
     #tour_ls_img = []
     
-    #import ipdb;ipdb.set_trace()
     
     i = 0
     
@@ -327,12 +309,8 @@ def get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_f
     X_encoder_profile_batch = get_array_mongo_db(X_encoder_img_ls, table_profile)
     
     for race ,result, type in zip(list(X_encoder_profile_batch), list(y_encoder_img_ls), list(X_encoder_parcours_type)):
-        #import ipdb;ipdb.set_trace()
-        #import ipdb;ipdb.set_trace()
         if type != np.nan:
             moving_average_val = moving_average_dict[type]
-        else:
-            import ipdb;ipdb.set_trace()
         
         if local:
             img = np.array(json_full[race])
@@ -359,7 +337,6 @@ def get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_f
         
         model_type = os.environ.get('MODEL_TYPE')
         
-       # import ipdb;ipdb.set_trace()
                 
         if '1d_cnn_multi' in model_type:
         
@@ -368,7 +345,6 @@ def get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_f
         # img[:,0] = first
         # img[:,1] = second
         
-        #import ipdb;ipdb.set_trace()
         try:
             #img = tf.convert_to_tensor(img, dtype=tf.float32)
             #result = tf.convert_to_tensor(result, dtype=tf.float32)
@@ -379,7 +355,6 @@ def get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_f
             to_drop_ls.append('race/'+race.split('/')[-1].split('.')[0].replace('_', '/'))
             pass
     
-    #import ipdb; ipdb.set_trace()
     #X_encoder_img = tf.ragged.stack([tf.ragged.stack(arr) for arr in img_ls], axis=0)
     #y_encoder_img = tf.ragged.stack([tf.ragged.stack(arr) for arr in result_ls], axis=0)
     X_encoder_img = tf.convert_to_tensor(np.array(img_ls))
@@ -392,11 +367,10 @@ def get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_f
         
     for race, type in zip(list(X_decoder_profile_batch), list(X_decoder_parcours_type)):
         
-        #import ipdb;ipdb.set_trace()
         try:
             moving_average_val = moving_average_dict[type]
         except:
-            import ipdb;ipdb.set_trace()
+            raise
             
         if local:
             img = np.array(json_full[race])
@@ -484,7 +458,6 @@ def get_full_sequence(df, riders, maxlen_num, maxlen_img, img, binary, y_encoder
                             get_num_sequence_fs(season_df, tour_df, binary, rider, year, tour,  maxlen_num, maxlen_img, num_cap, img_cap,img,                            get_num_sequence_fs(season_df, tour_df, binary, rider, year, tour,  maxlen_num, maxlen_img, num_cap, img_cap,img, y_encoder)
 )
                              
-            #import ipdb;ipdb.set_trace()
             #print(len(X_encoder_img_ls))
             if len(X_encoder_img_ls) == 0:
                 print(f'empty encoder img for {rider, year, tour}')
@@ -494,19 +467,15 @@ def get_full_sequence(df, riders, maxlen_num, maxlen_img, img, binary, y_encoder
                 print(f'empty decoder num for {rider, year, tour}')
                 pass
             
-            # elif X_decoder_num.shape[1] > 5:
-            #     import ipdb; ipdb.set_trace()
                 
             elif len(X_encoder_num) != len(X_encoder_img_ls):
-                import ipdb;ipdb.set_trace()
+                pass
             
             else:
                 
                 X_encoder_img, X_decoder_img, y_encoder_img, to_drop_ls = get_image_numpy(X_decoder_img_ls, X_encoder_img_ls, y_encoder_img_ls, json_full, moving_average_dict)
                 #print(rider, year, tour, np.array(X_encoder_num).shape, np.array(X_encoder_img).shape) 
                 
-                if len(X_encoder_num) != len(X_encoder_img):
-                    import ipdb;ipdb.set_trace()
                 
                 X_decoder_num_ls.append(X_decoder_num)
                 y_decoder_ls.append(y_decoder)
@@ -600,7 +569,7 @@ def get_pred_sequence(df, riders, maxlen_num, maxlen_img, img, binary, y_encoder
                 pass
             
             elif X_decoder_num.shape[1] > 5:
-                import ipdb; ipdb.set_trace()
+                pass
             
             else:
                 

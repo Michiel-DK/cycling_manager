@@ -312,7 +312,6 @@ def flow(
             if 'multi' in MODEL_TYPE:
                 preds =  preds[:,:,1]
             elif model_type == 'cycling_classics':
-                import ipdb;ipdb.set_trace()
                 preds = preds[1]
             elif model_type == 'cycling_full':
                 preds = preds
@@ -364,7 +363,6 @@ def flow(
             
             pred_df = pd.concat(ls).value_counts().reset_index()
             
-            #import ipdb;ipdb.set_trace()
             
             merged_path = f'{path}/summary_scores.txt'
             pred_df.to_csv(merged_path, header=True, index=None, sep=' ', mode='a')
@@ -448,7 +446,5 @@ if __name__ == '__main__':
                 runs=runs)
         
     except Exception as e:
-            import ipdb, traceback, sys
-            extype, value, tb = sys.exc_info()
+            import traceback
             traceback.print_exc()
-            ipdb.post_mortem(tb)
