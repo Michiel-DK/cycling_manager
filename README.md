@@ -81,9 +81,11 @@ pytest -q tests
 python scripts/legacy_benchmark/scorer.py
 ```
 
-The full TensorFlow 2.10 stack is only useful if you bring your own data. `requirements.txt` leaves out four packages the scraper and training code import, so they are installed separately. On an Apple Silicon Mac, in the same virtual environment:
+The full TensorFlow 2.10 stack is only useful if you bring your own data. `requirements.txt` leaves out four packages the scraper and training code import, so they are installed separately. On an Apple Silicon Mac, in a second virtual environment:
 
 ```bash
+python3.10 -m venv .venv-full
+source .venv-full/bin/activate
 # the pinned grpcio 1.51.1 has no Apple Silicon wheel, so use a later one
 pip install --upgrade pip
 grep -v '^grpcio==' requirements.txt > /tmp/requirements-mac.txt
